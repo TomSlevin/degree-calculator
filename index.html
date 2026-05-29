@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Degree Classification Calculator</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+background-color: #ffffff;
+}
+.container {
+max-width: 600px;
+border: 1px solid #ccc;
+padding: 20px;
+}
+label {
+display: block;
+margin-top: 10px;
+}
+button {
+margin-top: 15px;
+margin-right: 10px;
+}
+ul {
+margin-top: 10px;
+}
+hr {
+margin: 30px 0;
+}
+/* Tooltip */
+.tooltip {
+position: relative;
+display: inline-block;
+margin-left: 12px;
+cursor: help;
+}
+.tooltip .tooltiptext {
+visibility: hidden;
+width: 260px;
+background-color: #ffffff;
+color: #333;
+text-align: center;
+padding: 8px;
+border: 1px solid #ccc;
+border-radius: 4px;
+position: absolute;
+bottom: 140%;
+left: 50%;
+transform: translateX(-50%);
+z-index: 1;
+box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+font-size: 13px;
+}
+.tooltip:hover .tooltiptext {
+visibility: visible;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- UPPER CALCULATOR -->
+<h3>Degree Classification Calculator</h3>
+
+<p>
+Disclaimer: This calculator is provided for indicative purposes only and your formal,
+final outcome will be communicated to you following ratification by the relevant
+assessment board.
+</p>
+
+<p>
+Enter your overall Year 1 and Year 2 marks below to see the minimum overall
+Year 3 mark required:
+</p>
+
+<label>
+Year 1 (%):
+<input type="number" id="y1" min="0" max="100">
+</label>
+
+<label>
+Year 2 (%):
+<input type="number" id="y2" min="0" max="100">
+</label>
+
+<button onclick="calculateUpper()">Calculate</button>
+<button onclick="resetUpper()">Reset</button>
+
+<h4>Minimum Year 3 mark required for…</h4>
+<ul>
+<li>Overall 3rd ≥ <span id="third"></span></li>
+<li>Overall 2.ii ≥ <span id="two2"></span></li>
+<li>Overall 2.i ≥ <span id="two1"></span></li>
+<li>Overall 1st ≥ <span id="first"></span></li>
+</ul>
+
+<hr>
+
+<!-- LOWER CALCULATOR -->
+<p>Enter end-of-year results to calculate overall degree classification:</p>
+
+<label>
+Year 1 (%):
+<input type="number" id="fy1" min="0" max="100">
+</label>
+
+<label>
+Year 2 (%):
+<input type="number" id="fy2" min="0" max="100">
+</label>
+
+<label>
+Year 3 (%):
+<input type="number" id="fy3" min="0" max="100">
+</label>
+
+<button onclick="calculateFinal()">Calculate</button>
+<button onclick="resetFinal()">Reset</button>
+
+<p>
+<strong>Overall (%) mark for programme:</strong>
+<span id="finalMark"></span>
+<span class="tooltip">ⓘ
+<span class="tooltiptext">
+The final degree mark is rounded to the nearest whole number before classification
+</span>
+</span>
+</p>
+
+<p>
+<strong>Degree classification:</strong>
+<span id="finalClass"></span>
+</p>
+
+</div>
+
+<script>
+
+/* WEIGHTINGS */
+const w1 = 0.1, w2 = 0.2, w3 = 0.7;
+const PASS_MARK = 40;
+
+/* THRESHOLDS */
+const thresholds = {
+third: 39.5,
+two2: 49.5,
+two1: 59.5,
+first: 69.5
+};
+
+/* UPPER CALCULATOR */
+function calculateUpper() {
+const y1 = Number(document.getElementById("y1").value);
+const y2 = Number(document.getElementById("y2").value);
+
+function requiredYear3(target) {
+const calc = (target - (y1 * w1 + y2 * w2)) / w3;
+return Math.max(PASS_MARK, calc).toFixed(1) + "%";
+}
+
+document.getElementById("third").textContent = requiredYear3(thresholds.third);
+document.getElementById("two2").textContent = requiredYear3(thresholds.two2);
+document.getElementById("two1").textContent = requiredYear3(thresholds.two1);
+document.getElementById("first").textContent = requiredYear3(thresholds.first);
+}
+
+function resetUpper() {
+document.getElementById("y1").value = "";
+document.getElementById("y2").value = "";
+["third","two2","two1","first"].forEach(id=>{
+document.getElementById(id).textContent="";
+});
+}
+
+/* LOWER CALCULATOR */
+function calculateFinal() {
+
+const y1 = Number(document.getElementById("fy1").value);
+const y2 = Number(document.getElementById("fy2").value);
+const y3 = Number(document.getElementById("fy3").value);
+
+/* RAW CALC */
+const rawOverall = (y1*w1 + y2*w2 + y3*w3);
+
+/* ROUNDING */
+const oneDecimal = Number(rawOverall.toFixed(1));
+const roundedOverall = Math.round(oneDecimal);
+
+/* DISPLAY MARK */
+document.getElementById("finalMark").textContent = roundedOverall + "%";
+
+/* UPDATED CLASSIFICATION LOGIC */
+let classification;
+
+if (rawOverall < 39.5) {
+classification = "An overall mark of ≥40 is required";
+} else if (roundedOverall >= 70) {
+classification = "1st";
+} else if (roundedOverall >= 60) {
+classification = "2.i";
+} else if (roundedOverall >= 50) {
+classification = "2.ii";
+} else {
+classification = "3rd";
+}
+
+document.getElementById("finalClass").textContent = classification;
+}
+
+function resetFinal() {
+document.getElementById("fy1").value = "";
+document.getElementById("fy2").value = "";
+document.getElementById("fy3").value = "";
+document.getElementById("finalMark").textContent = "";
+document.getElementById("finalClass").textContent = "";
+}
+
+</script>
+
+</body>
+</html>
